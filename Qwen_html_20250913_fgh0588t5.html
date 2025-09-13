@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Texture Overlay</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .upload-section:hover {
+            border-color: #aaa;
+        }
+        
+        .upload-label {
+            display: block;
+            margin: 10px 0;
+            color: #555;
+        }
+        
+        .upload-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .upload-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .slider-container label {
+            width: 150px;
+            font-weight: bold;
+        }
+        
+        .slider {
+            flex-grow: 1;
+            margin: 0 10px;
+        }
+        
+        .value-display {
+            width: 50px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .preview-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .preview-box {
+            flex: 1;
+            min-width: 300px;
+            margin: 10px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .preview-box h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+        
+        .btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        
+        .btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+        
+        .error {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .file-info {
+            margin: 10px 0;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>PDF Texture Overlay</h1>
+    
+    <div class="container">
+        <div class="upload-section">
+            <h2>Upload Files</h2>
+            <p>Upload your PDF document and texture overlay image</p>
+            
+            <div>
+                <label for="pdf-upload" class="upload-label">PDF Document:</label>
+                <input type="file" id="pdf-upload" accept=".pdf" />
+                <div class="file-info" id="pdf-filename">No file selected</div>
+            </div>
+            
+            <div>
+                <label for="texture-upload" class="upload-label">Texture Overlay (JPEG):</label>
+                <input type="file" id="texture-upload" accept=".jpg,.jpeg" />
+                <div class="file-info" id="texture-filename">No file selected</div>
+            </div>
+            
+            <button id="process-btn" class="upload-btn" disabled>Process Files</button>
+        </div>
+        
+        <div class="controls hidden" id="controls">
+            <h2>Adjust Texture Overlay</h2>
+            <div class="slider-container">
+                <label for="opacity-slider">Opacity:</label>
+                <input type="range" id="opacity-slider" class="slider" min="0" max="100" value="50">
+                <span class="value-display" id="opacity-value">50%</span>
+            </div>
+            
+            <p>Preview of the overlaid result:</p>
+            
+            <div class="preview-container">
+                <div class="preview-box">
+                    <h3>Original PDF Page</h3>
+                    <img id="pdf-preview" class="preview-image" src="" alt="PDF Preview" />
+                </div>
+                
+                <div class="preview-box">
+                    <h3>Texture Overlay</h3>
+                    <img id="texture-preview" class="preview-image" src="" alt="Texture Preview" />
+                </div>
+            </div>
+            
+            <div class="preview-container">
+                <div class="preview-box">
+                    <h3>Result Preview</h3>
+                    <img id="result-preview" class="preview-image" src="" alt="Result Preview" />
+                </div>
+            </div>
+            
+            <button id="download-btn" class="btn" disabled>Download Result as PDF</button>
+        </div>
+        
+        <div id="status" class="status hidden"></div>
+    </div>
+
+    <!-- Include PDF.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        // DOM elements
+        const pdfUpload = document.getElementById('pdf-upload');
+        const textureUpload = document.getElementById('texture-upload');
+        const processBtn = document.getElementById('process-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const controls = document.getElementById('controls');
+        const statusDiv = document.getElementById('status');
+        const pdfFilename = document.getElementById('pdf-filename');
+        const textureFilename = document.getElementById('texture-filename');
+        const opacitySlider = document.getElementById('opacity-slider');
+        const opacityValue = document.getElementById('opacity-value');
+        const pdfPreview = document.getElementById('pdf-preview');
+        const texturePreview = document.getElementById('texture-preview');
+        const resultPreview = document.getElementById('result-preview');
+        
+        // Store uploaded files
+        let uploadedPdf = null;
+        let uploadedTexture = null;
+        let pdfPages = [];
+        let currentPdfPageImage = null;
+        
+        // Event listeners for file uploads
+        pdfUpload.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                uploadedPdf = e.target.files[0];
+                pdfFilename.textContent = uploadedPdf.name;
+                checkReadyState();
+            }
+        });
+        
+        textureUpload.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                uploadedTexture = e.target.files[0];
+                textureFilename.textContent = uploadedTexture.name;
+                checkReadyState();
+            }
+        });
+        
+        // Check if both files are uploaded
+        function checkReadyState() {
+            if (uploadedPdf && uploadedTexture) {
+                processBtn.disabled = false;
+            } else {
+                processBtn.disabled = true;
+            }
+        }
+        
+        // Process button click handler
+        processBtn.addEventListener('click', async function() {
+            try {
+                showStatus('Processing PDF...', 'info');
+                processBtn.disabled = true;
+                downloadBtn.disabled = true;
+                
+                // Convert PDF to images
+                const pdfArrayBuffer = await uploadedPdf.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({data: pdfArrayBuffer}).promise;
+                
+                // Reset pages array
+                pdfPages = [];
+                
+                // Extract each page as an image
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: 1.5 }); // Scale for better quality
+                    
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    
+                    const renderContext = {
+                        canvasContext: context,
+                        viewport: viewport
+                    };
+                    
+                    await page.render(renderContext).promise;
+                    
+                    // Convert canvas to image data URL
+                    const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                    pdfPages.push({
+                        canvas: canvas,
+                        imageDataUrl: imageDataUrl,
+                        width: viewport.width,
+                        height: viewport.height
+                    });
+                }
+                
+                // Load texture image
+                const textureUrl = URL.createObjectURL(uploadedTexture);
+                const textureImg = new Image();
+                textureImg.onload = function() {
+                    // Set up preview
+                    pdfPreview.src = pdfPages[0].imageDataUrl;
+                    texturePreview.src = textureUrl;
+                    
+                    // Show controls
+                    controls.classList.remove('hidden');
+                    
+                    // Generate first preview
+                    updateResultPreview();
+                    
+                    showStatus('Files processed successfully! Adjust opacity and click "Download Result as PDF"', 'success');
+                    processBtn.disabled = false;
+                };
+                
+                textureImg.src = textureUrl;
+                
+            } catch (error) {
+                console.error('Error processing PDF:', error);
+                showStatus('Error processing PDF: ' + error.message, 'error');
+                processBtn.disabled = false;
+            }
+        });
+        
+        // Opacity slider change handler
+        opacitySlider.addEventListener('input', updateResultPreview);
+        
+        function updateResultPreview() {
+            const opacity = opacitySlider.value / 100;
+            opacityValue.textContent = opacitySlider.value + '%';
+            
+            if (!pdfPages || pdfPages.length === 0) return;
+            
+            // Create a new canvas for the result
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas dimensions based on the first page
+            canvas.width = pdfPages[0].width;
+            canvas.height = pdfPages[0].height;
+            
+            // Draw the PDF page
+            const pdfImg = new Image();
+            pdfImg.onload = function() {
+                ctx.drawImage(pdfImg, 0, 0, canvas.width, canvas.height);
+                
+                // Draw the texture with opacity
+                const textureImg = new Image();
+                textureImg.onload = function() {
+                    ctx.globalAlpha = opacity;
+                    ctx.drawImage(textureImg, 0, 0, canvas.width, canvas.height);
+                    ctx.globalAlpha = 1; // Reset alpha
+                    
+                    // Update the result preview
+                    resultPreview.src = canvas.toDataURL('image/jpeg', 0.9);
+                    
+                    // Enable download button
+                    downloadBtn.disabled = false;
+                };
+                
+                textureImg.src = URL.createObjectURL(uploadedTexture);
+            };
+            
+            pdfImg.src = pdfPages[0].imageDataUrl;
+        }
+        
+        // Download button click handler
+        downloadBtn.addEventListener('click', async function() {
+            try {
+                showStatus('Generating PDF...', 'info');
+                downloadBtn.disabled = true;
+                
+                // Create a new PDF using jsPDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'px',
+                    format: [pdfPages[0].width, pdfPages[0].height]
+                });
+                
+                // Add all pages
+                for (let i = 0; i < pdfPages.length; i++) {
+                    if (i > 0) {
+                        doc.addPage([pdfPages[i].width, pdfPages[i].height]);
+                    }
+                    
+                    // Create a temporary canvas for this page
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = pdfPages[i].width;
+                    canvas.height = pdfPages[i].height;
+                    
+                    // Draw the original PDF page
+                    const pdfImg = new Image();
+                    pdfImg.onload = function() {
+                        ctx.drawImage(pdfImg, 0, 0, canvas.width, canvas.height);
+                        
+                        // Draw the texture with the current opacity
+                        const textureImg = new Image();
+                        textureImg.onload = function() {
+                            ctx.globalAlpha = opacitySlider.value / 100;
+                            ctx.drawImage(textureImg, 0, 0, canvas.width, canvas.height);
+                            ctx.globalAlpha = 1;
+                            
+                            // Add the canvas as an image to the PDF
+                            const imageData = canvas.toDataURL('image/jpeg', 0.9);
+                            doc.addImage(imageData, 'JPEG', 0, 0, canvas.width, canvas.height);
+                            
+                            // If this is the last page, save the PDF
+                            if (i === pdfPages.length - 1) {
+                                doc.save('overlayed-document.pdf');
+                                showStatus('PDF downloaded successfully!', 'success');
+                                downloadBtn.disabled = false;
+                            }
+                        };
+                        textureImg.src = URL.createObjectURL(uploadedTexture);
+                    };
+                    pdfImg.src = pdfPages[i].imageDataUrl;
+                }
+                
+            } catch (error) {
+                console.error('Error creating PDF:', error);
+                showStatus('Error creating PDF: ' + error.message, 'error');
+                downloadBtn.disabled = false;
+            }
+        });
+        
+        // Helper function to show status messages
+        function showStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+            statusDiv.classList.remove('hidden');
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                statusDiv.classList.add('hidden');
+            }, 5000);
+        }
+        
+        // Initialize
+        checkReadyState();
+    </script>
+    
+    <!-- Include jsPDF library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>
